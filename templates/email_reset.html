@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f6f6f6; margin:0; padding:0; }
+    .wrap { max-width:520px; margin:40px auto; background:#fff;
+            border-radius:10px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+    .header { background:#1a1a2e; color:#fff; padding:28px 32px; text-align:center; }
+    .header h1 { margin:0; font-size:1.5rem; }
+    .header p  { margin:4px 0 0; opacity:.75; font-size:.9rem; }
+    .body { padding:32px; color:#333; line-height:1.6; }
+    .btn  { display:inline-block; margin:20px 0; padding:12px 28px;
+            background:#e8a838; color:#fff; text-decoration:none;
+            border-radius:6px; font-weight:bold; font-size:1rem; }
+    .note { font-size:.8rem; color:#888; margin-top:24px; }
+    .footer { background:#f0f0f0; text-align:center;
+              padding:14px; font-size:.75rem; color:#aaa; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>🐾 PetBazaar</h1>
+    <p>Password Reset Request</p>
+  </div>
+
+  <div class="body">
+    <p>Hi <strong>{{ username }}</strong>,</p>
+    <p>
+      We received a request to reset the password for your PetBazaar account.
+      Click the button below to choose a new password:
+    </p>
+
+    <div style="text-align:center">
+      <a href="{{ reset_url }}" class="btn">Reset My Password</a>
+    </div>
+
+    <p>Or copy and paste this link into your browser:</p>
+    <p style="word-break:break-all; font-size:.85rem; color:#555;">
+      {{ reset_url }}
+    </p>
+
+    <p class="note">
+      ⏱ This link expires in <strong>{{ expires_minutes }} minutes</strong>.<br>
+      If you did not request a password reset, you can safely ignore this email —
+      your password will not be changed.
+    </p>
+  </div>
+
+  <div class="footer">
+    © 2025 PetBazaar &nbsp;|&nbsp; Find your perfect furry friend 🐾
+  </div>
+</div>
+</body>
+</html>

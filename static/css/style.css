@@ -1,0 +1,439 @@
+/* ============================================================
+   Pet Marketplace – Custom Stylesheet
+   Stack: Bootstrap 5 base + these overrides
+   ============================================================ */
+
+/* ─── Root / Brand Colors ──────────────────────────────────── */
+:root {
+    --brand-primary:   #FF6B35;   /* warm orange  */
+    --brand-secondary: #4ECDC4;   /* teal accent  */
+    --brand-dark:      #2C3E50;   /* deep navy    */
+    --brand-light:     #FFF8F3;   /* warm cream   */
+    --card-shadow:     0 4px 20px rgba(0,0,0,.10);
+    --radius:          12px;
+}
+
+/* ─── Global ────────────────────────────────────────────────── */
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background-color: #f5f6fa;
+    color: #333;
+}
+
+a { text-decoration: none; }
+
+/* ─── Navbar ────────────────────────────────────────────────── */
+.navbar-brand span {
+    color: var(--brand-primary);
+    font-weight: 800;
+    font-size: 1.4rem;
+}
+
+.navbar {
+    background: var(--brand-dark) !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+
+.navbar-nav .nav-link {
+    color: #ccc !important;
+    font-weight: 500;
+    transition: color .2s;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+    color: var(--brand-primary) !important;
+}
+
+/* ─── Hero / Search Banner ──────────────────────────────────── */
+.hero-banner {
+    background: linear-gradient(135deg, var(--brand-dark) 0%, #1a252f 100%);
+    color: #fff;
+    padding: 3rem 1rem 2rem;
+    text-align: center;
+}
+
+.hero-banner h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+}
+
+.hero-banner h1 span { color: var(--brand-primary); }
+
+.hero-banner p { color: #aaa; font-size: 1.1rem; }
+
+/* ─── Search Card ───────────────────────────────────────────── */
+.search-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 1.5rem;
+    margin-top: -1.5rem;
+    position: relative;
+    z-index: 10;
+}
+
+.search-card .form-label {
+    font-size: .78rem;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+/* ─── Pet Cards ─────────────────────────────────────────────── */
+.pet-card {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    transition: transform .25s, box-shadow .25s;
+    overflow: hidden;
+    background: #fff;
+    height: 100%;
+}
+
+.pet-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,.15);
+}
+
+.pet-card .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.pet-card .card-body { padding: 1rem 1.1rem; }
+
+.pet-card .pet-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--brand-dark);
+    margin-bottom: .2rem;
+}
+
+.pet-card .pet-meta {
+    font-size: .82rem;
+    color: #888;
+}
+
+.pet-card .pet-price {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+}
+
+.pet-card .pet-price.free { color: #27ae60; }
+
+/* ─── Badges / Tags ─────────────────────────────────────────── */
+.badge-dog  { background: #e8f4fd; color: #2980b9; }
+.badge-cat  { background: #fdf2e9; color: #e67e22; }
+.badge-free { background: #e9f7ef; color: #27ae60; }
+.badge-sell { background: #f4ecf7; color: #8e44ad; }
+.badge-neg  { background: #fef9e7; color: #d4ac0d; }
+.badge-male { background: #eaf2ff; color: #2b6cb0; }
+.badge-female { background: #fff0f6; color: #c2185b; }
+
+.badge-custom {
+    display: inline-block;
+    padding: .25em .6em;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* ─── WhatsApp Button ───────────────────────────────────────── */
+.btn-whatsapp {
+    background: #25D366;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background .2s;
+}
+
+.btn-whatsapp:hover {
+    background: #1da851;
+    color: #fff;
+}
+
+/* ─── Btn Primary Override ──────────────────────────────────── */
+.btn-brand {
+    background: var(--brand-primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.btn-brand:hover {
+    background: #e55a24;
+    color: #fff;
+}
+
+/* ─── Dashboard Cards ───────────────────────────────────────── */
+.dash-card {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    background: #fff;
+    text-align: center;
+    padding: 2rem 1rem;
+    transition: transform .2s;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+}
+
+.dash-card:hover { transform: translateY(-4px); color: inherit; }
+
+.dash-card .icon {
+    font-size: 3rem;
+    margin-bottom: .75rem;
+}
+
+.dash-card h5 { font-weight: 700; color: var(--brand-dark); }
+.dash-card p  { color: #777; font-size: .9rem; margin: 0; }
+
+/* ─── Auth Forms ────────────────────────────────────────────── */
+.auth-card {
+    max-width: 440px;
+    margin: 4rem auto;
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    background: #fff;
+    padding: 2.5rem 2rem;
+}
+
+.auth-card h2 {
+    font-weight: 800;
+    color: var(--brand-dark);
+    margin-bottom: 1.5rem;
+}
+
+/* ─── Upload / Edit Form ────────────────────────────────────── */
+.form-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 2rem;
+}
+
+.form-section-title {
+    font-size: .85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--brand-primary);
+    border-bottom: 2px solid #ffeee6;
+    padding-bottom: .4rem;
+    margin-bottom: 1rem;
+}
+
+/* ─── Image Preview Grid ────────────────────────────────────── */
+#image-preview-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .75rem;
+}
+
+.preview-thumb {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #ddd;
+}
+
+/* ─── Pet Details Page ──────────────────────────────────────── */
+.detail-carousel img {
+    height: 420px;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+.detail-info-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 1.5rem;
+}
+
+.detail-label {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #999;
+}
+
+.detail-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--brand-dark);
+}
+
+.price-tag {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand-primary);
+}
+
+.price-tag.free { color: #27ae60; }
+
+/* ─── My Pets Table ─────────────────────────────────────────── */
+.my-pet-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+/* ─── Favorites ─────────────────────────────────────────────── */
+.fav-btn { cursor: pointer; }
+.fav-btn.active { color: #e74c3c !important; }
+
+/* ─── Admin Panel ───────────────────────────────────────────── */
+.stat-badge {
+    background: var(--brand-primary);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    text-align: center;
+}
+
+.stat-badge h2 { font-size: 2.5rem; font-weight: 800; margin: 0; }
+.stat-badge p  { margin: 0; opacity: .85; }
+
+/* ─── Footer ────────────────────────────────────────────────── */
+footer {
+    background: var(--brand-dark);
+    color: #aaa;
+    text-align: center;
+    padding: 1.2rem;
+    margin-top: 3rem;
+    font-size: .85rem;
+}
+
+footer span { color: var(--brand-primary); }
+
+/* ─── Flash Messages ────────────────────────────────────────── */
+.flash-container { position: sticky; top: 0; z-index: 1050; }
+
+/* ─── Expiry countdown ──────────────────────────────────────── */
+.expiry-bar {
+    height: 5px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: linear-gradient(90deg, #27ae60, #f39c12, #e74c3c);
+}
+
+/* ─── Responsive tweaks ─────────────────────────────────────── */
+@media (max-width: 576px) {
+    .hero-banner h1  { font-size: 1.6rem; }
+    .detail-carousel img { height: 250px; }
+    .auth-card { margin: 1.5rem 1rem; padding: 1.5rem 1rem; }
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+/* ─── Chat Box ──────────────────────────────────────────────── */
+.chat-box-wrapper {
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    background: #fff;
+}
+
+.chat-header {
+    background: var(--brand-dark);
+    color: #fff;
+    padding: .75rem 1.1rem;
+    font-weight: 600;
+}
+
+.chat-messages {
+    height: 280px;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    background: #f8f9fa;
+}
+
+.chat-bubble {
+    max-width: 72%;
+    padding: .5rem .85rem;
+    border-radius: 18px;
+    font-size: .9rem;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.chat-bubble.mine {
+    background: var(--brand-primary);
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.theirs {
+    background: #e9ecef;
+    color: #333;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-bubble .bubble-meta {
+    font-size: .7rem;
+    opacity: .7;
+    margin-top: .2rem;
+}
+
+.chat-input-area {
+    padding: .75rem 1rem;
+    border-top: 1px solid #eee;
+    background: #fff;
+}
+
+/* ─── Google Button ─────────────────────────────────────────── */
+.btn-google {
+    background: #fff;
+    color: #333;
+    border: 1.5px solid #ddd;
+    border-radius: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    transition: box-shadow .2s;
+}
+.btn-google:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    color: #333;
+}
+.btn-google img { width: 20px; height: 20px; }
+
+/* ─── Cow Badge ─────────────────────────────────────────────── */
+.badge-cow { background: #fdf3e3; color: #8B4513; }
+
+/* ─── Seller Tips ───────────────────────────────────────────── */
+.seller-tip-card {
+    background: #fffbf0;
+    border: 1.5px solid #ffe58f;
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    margin-top: .5rem;
+    display: none;
+}
+.seller-tip-card h6 { color: #856404; font-weight: 700; }
+.seller-tip-card ul { padding-left: 1.2rem; color: #555; font-size: .88rem; margin: 0; }

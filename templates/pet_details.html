@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% block title %}{{ pet.pet_name }} – PetBazaar{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Browse Pets</a></li>
+      <li class="breadcrumb-item active">{{ pet.pet_name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+
+    <!-- ── Left: Image Carousel ─────────────────────────────────── -->
+    <div class="col-lg-7">
+      {% if images %}
+      <div id="petCarousel" class="carousel slide detail-carousel" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+          {% for img in images %}
+          <button type="button" data-bs-target="#petCarousel"
+                  data-bs-slide-to="{{ loop.index0 }}"
+                  class="{% if loop.first %}active{% endif %}"></button>
+          {% endfor %}
+        </div>
+
+        <div class="carousel-inner rounded-3 overflow-hidden shadow">
+          {% for img in images %}
+          <div class="carousel-item {% if loop.first %}active{% endif %}">
+            <img src="{{ url_for('static', filename='uploads/' ~ img.image_filename) }}"
+                 class="d-block w-100"
+                 style="height:420px;object-fit:cover"
+                 alt="{{ pet.pet_name }}">
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if images|length > 1 %}
+        <button class="carousel-control-prev" type="button"
+                data-bs-target="#petCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button"
+                data-bs-target="#petCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+        {% endif %}
+      </div><!-- /carousel -->
+
+      <!-- Thumbnails -->
+      {% if images|length > 1 %}
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        {% for img in images %}
+        <img src="{{ url_for('static', filename='uploads/' ~ img.image_filename) }}"
+             class="preview-thumb rounded border {% if loop.first %}border-warning{% endif %}"
+             style="cursor:pointer"
+             onclick="goToSlide({{ loop.index0 }})"
+             alt="thumb {{ loop.index }}">
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% else %}
+      <div class="d-flex align-items-center justify-content-center bg-light rounded-3"
+           style="height:420px;font-size:6rem">
+        {% if pet.pet_type=='Dog' %}🐶{% else %}🐱{% endif %}
+      </div>
+      {% endif %}
+    </div><!-- /col-lg-7 -->
+
+    <!-- ── Right: Details ──────────────────────────────────────── -->
+    <div class="col-lg-5">
+      <div class="detail-info-card">
+
+        <!-- Header row -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h2 class="fw-bold mb-1" style="color:var(--brand-dark)">
+              {{ pet.pet_name }}
+            </h2>
+            <div class="d-flex gap-2 flex-wrap">
+              <span class="badge-custom {% if pet.pet_type=='Dog' %}badge-dog{% elif pet.pet_type=='Cat' %}badge-cat{% else %}badge-cow{% endif %}">
+                {% if pet.pet_type=='Dog' %}🐶{% elif pet.pet_type=='Cat' %}🐱{% else %}🐄{% endif %} {{ pet.pet_type }}
+              </span>
+              <span class="badge-custom {% if pet.gender=='Male' %}badge-male{% else %}badge-female{% endif %}">
+                {% if pet.gender=='Male' %}♂{% else %}♀{% endif %} {{ pet.gender }}
+              </span>
+              <span class="badge-custom {% if pet.adoption_type=='Free Adoption' %}badge-free{% else %}badge-sell{% endif %}">
+                {{ pet.adoption_type }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Favorite button (login required) -->
+          {% if session.get('user_id') %}
+          <form action="{{ url_for('toggle_favorite', pet_id=pet.id) }}" method="POST">
+            <button type="submit"
+                    class="btn btn-outline-danger btn-sm fav-btn {% if is_favorite %}active{% endif %}"
+                    data-bs-toggle="tooltip"
+                    title="{% if is_favorite %}Remove from favorites{% else %}Add to favorites{% endif %}">
+              <i class="bi bi-heart{% if is_favorite %}-fill{% endif %} fs-5"></i>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <!-- Price -->
+        <div class="mb-3">
+          {% if pet.adoption_type == 'Free Adoption' %}
+            <span class="price-tag free">FREE Adoption</span>
+          {% else %}
+            <span class="price-tag">₹{{ '{:,.0f}'.format(pet.price) }}</span>
+            {% if pet.negotiable %}
+              <span class="badge-custom badge-neg ms-2">Negotiable</span>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <hr>
+
+        <!-- Details grid -->
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div class="detail-label">Gender</div>
+            <div class="detail-value">{{ pet.gender }}</div>
+          </div>
+          <div class="col-6">
+            <div class="detail-label">Pincode</div>
+            <div class="detail-value">📍 {{ pet.pincode }}</div>
+          </div>
+          <div class="col-6">
+            <div class="detail-label">Listed On</div>
+            <div class="detail-value">{{ pet.created_at.strftime('%d %b %Y') }}</div>
+          </div>
+          {% if pet.address %}
+          <div class="col-12">
+            <div class="detail-label">Address</div>
+            <div class="detail-value">{{ pet.address }}</div>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Description -->
+        {% if pet.description %}
+        <div class="mb-3">
+          <div class="detail-label mb-1">About this pet</div>
+          <p class="mb-0" style="white-space:pre-wrap">{{ pet.description }}</p>
+        </div>
+        {% endif %}
+
+        <hr>
+
+        <!-- Contact actions -->
+        <div class="detail-label mb-2">Contact Seller</div>
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <a href="tel:{{ pet.contact_number }}"
+             class="btn btn-outline-primary">
+            <i class="bi bi-telephone me-1"></i>{{ pet.contact_number }}
+          </a>
+          {% if pet.whatsapp_number %}
+          <a href="#" class="btn btn-whatsapp wa-link"
+             data-wa="{{ pet.whatsapp_number }}" target="_blank">
+            <i class="bi bi-whatsapp me-1"></i>WhatsApp
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Expiry -->
+        <div class="small text-muted mb-3">
+          <i class="bi bi-clock me-1"></i>
+          <span data-created="{{ pet.created_at }}"></span>
+        </div>
+
+        <!-- Report link -->
+        <div class="pt-2 border-top">
+          <a href="{{ url_for('report_pet', pet_id=pet.id) }}"
+             class="text-danger small">
+            <i class="bi bi-flag me-1"></i>Report this listing
+          </a>
+        </div>
+
+      </div><!-- /detail-info-card -->
+    </div><!-- /col-lg-5 -->
+  </div><!-- /row -->
+</div><!-- /container -->
+
+<!-- ═══ Chat Box ══════════════════════════════════════════════════════════ -->
+{% if session.get('user_id') %}
+<div class="container mb-5">
+  <div class="chat-box-wrapper" id="chat-wrapper"
+       data-pet-id="{{ pet.id }}"
+       data-seller-id="{{ pet.user_id }}"
+       data-me="{{ session.user_id }}">
+
+    <div class="chat-header d-flex align-items-center justify-content-between">
+      <span>
+        <i class="bi bi-chat-dots-fill me-2"></i>
+        {% if session.user_id == pet.user_id %}
+          Buyer Messages
+        {% else %}
+          Chat with Seller
+        {% endif %}
+      </span>
+      <button class="btn btn-sm btn-outline-light" id="chat-toggle">
+        <i class="bi bi-chevron-down"></i>
+      </button>
+    </div>
+
+    <div id="chat-body">
+      <!-- Seller view: shows unread buyer list first -->
+      {% if session.user_id == pet.user_id %}
+      <div id="seller-buyer-select" class="p-3 border-bottom">
+        <small class="text-muted">Select a buyer to view their message:</small>
+        <div id="buyer-list" class="mt-2"></div>
+      </div>
+      {% endif %}
+
+      <!-- Message thread -->
+      <div id="chat-messages" class="chat-messages"></div>
+
+      <!-- Input area -->
+      {% if session.user_id != pet.user_id %}
+      <div class="chat-input-area">
+        <div class="input-group">
+          <input type="text" id="chat-input" class="form-control"
+                 placeholder="Type your message…" maxlength="500">
+          <button class="btn btn-brand" id="chat-send">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+      {% else %}
+      <div class="chat-input-area d-none" id="seller-reply-area">
+        <div class="input-group">
+          <input type="text" id="seller-chat-input" class="form-control"
+                 placeholder="Reply to buyer…" maxlength="500">
+          <button class="btn btn-brand" id="seller-chat-send">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+      {% endif %}
+    </div><!-- /chat-body -->
+  </div><!-- /chat-box-wrapper -->
+</div>
+{% else %}
+<div class="container mb-5">
+  <div class="chat-box-wrapper">
+    <div class="chat-header">
+      <i class="bi bi-chat-dots-fill me-2"></i>Chat with Seller
+    </div>
+    <div class="p-4 text-center text-muted">
+      <i class="bi bi-lock fs-2 d-block mb-2"></i>
+      <a href="{{ url_for('login') }}" class="btn btn-brand btn-sm">Login to Chat</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function goToSlide(index) {
+    var carousel = bootstrap.Carousel.getOrCreateInstance(
+      document.getElementById('petCarousel')
+    );
+    carousel.to(index);
+  }
+</script>
+{% endblock %}

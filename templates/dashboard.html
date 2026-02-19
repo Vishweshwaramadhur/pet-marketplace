@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – PetBazaar{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Welcome header -->
+  <div class="mb-5">
+    <h2 class="fw-bold" style="color:var(--brand-dark)">
+      <i class="bi bi-speedometer2 text-warning me-2"></i>
+      Welcome back, <span style="color:var(--brand-primary)">{{ session.username }}</span>!
+    </h2>
+    <p class="text-muted">Manage your pet listings and account from here.</p>
+  </div>
+
+  <!-- Stats row -->
+  <div class="row g-4 mb-5">
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-badge">
+        <h2>{{ pet_count }}</h2>
+        <p><i class="bi bi-grid me-1"></i>Active Listings</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-badge" style="background:var(--brand-secondary)">
+        <h2>{{ fav_count }}</h2>
+        <p><i class="bi bi-heart me-1"></i>Favorites</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-badge" style="background:#8e44ad">
+        <h2>20</h2>
+        <p><i class="bi bi-calendar me-1"></i>Days Listing Lives</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <div class="stat-badge" style="background:#27ae60">
+        <h2><i class="bi bi-shield-check"></i></h2>
+        <p>Account Active</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Action Cards -->
+  <h5 class="fw-bold mb-3 text-muted text-uppercase"
+      style="font-size:.8rem;letter-spacing:.08em">Quick Actions</h5>
+
+  <div class="row g-4">
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{{ url_for('upload_pet') }}" class="dash-card">
+        <div class="icon">🐾</div>
+        <h5>Upload New Pet</h5>
+        <p>List a dog or cat for adoption or sale</p>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{{ url_for('my_pets') }}" class="dash-card">
+        <div class="icon">📋</div>
+        <h5>My Listings</h5>
+        <p>View, edit or delete your {{ pet_count }} listing(s)</p>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{{ url_for('favorites') }}" class="dash-card">
+        <div class="icon">❤️</div>
+        <h5>My Favorites</h5>
+        <p>{{ fav_count }} pet(s) saved to wishlist</p>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{{ url_for('home') }}" class="dash-card">
+        <div class="icon">🔍</div>
+        <h5>Browse All Pets</h5>
+        <p>Search and find dogs & cats near you</p>
+      </a>
+    </div>
+
+    {% if session.role == 'admin' %}
+    <div class="col-sm-6 col-md-4">
+      <a href="{{ url_for('admin_panel') }}" class="dash-card"
+         style="border:2px solid var(--brand-primary)">
+        <div class="icon">🛡️</div>
+        <h5>Admin Panel</h5>
+        <p>Manage all listings, users & reports</p>
+      </a>
+    </div>
+    {% endif %}
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{{ url_for('logout') }}" class="dash-card"
+         style="border:2px solid #e74c3c">
+        <div class="icon">🚪</div>
+        <h5>Logout</h5>
+        <p>Sign out of your account</p>
+      </a>
+    </div>
+
+  </div><!-- /row -->
+
+  <!-- Auto-delete notice -->
+  <div class="alert alert-warning mt-5 d-flex align-items-center gap-2">
+    <i class="bi bi-clock-history fs-4"></i>
+    <div>
+      <strong>Remember:</strong> All pet listings are automatically removed after
+      <strong>20 days</strong> to keep the marketplace fresh.
+      Re-upload any listing you want to keep visible.
+    </div>
+  </div>
+
+</div><!-- /container -->
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Register – PetBazaar{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-card">
+    <h2><i class="bi bi-person-plus text-success me-2"></i>Create Account</h2>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <!-- Username -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="username">Username</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" id="username" name="username"
+                 class="form-control" placeholder="Choose a username (min 3 chars)"
+                 minlength="3" required autocomplete="username">
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="email">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" id="email" name="email"
+                 class="form-control" placeholder="you@example.com"
+                 required autocomplete="email">
+        </div>
+        <div class="form-text">Used only for password recovery. Never shown publicly.</div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="password">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" id="password" name="password"
+                 class="form-control" placeholder="At least 6 characters"
+                 minlength="6" required autocomplete="new-password">
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="mb-4">
+        <label class="form-label fw-semibold" for="confirm">Confirm Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+          <input type="password" id="confirm" name="confirm"
+                 class="form-control" placeholder="Repeat your password"
+                 required autocomplete="new-password">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-brand w-100 py-2">
+        <i class="bi bi-person-check me-2"></i>Create Account
+      </button>
+    </form>
+
+    <div class="text-center my-3 text-muted small">— or —</div>
+    <a href="{{ url_for('google_login') }}" class="btn btn-google w-100 py-2 mb-3">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="G">
+      Continue with Google
+    </a>
+
+    <hr>
+    <p class="text-center mb-0 text-muted">
+      Already have an account?
+      <a href="{{ url_for('login') }}" class="text-warning fw-bold">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  /* Client-side password match check */
+  document.querySelector('form').addEventListener('submit', function (e) {
+    var pw  = document.getElementById('password').value;
+    var cfm = document.getElementById('confirm').value;
+    if (pw !== cfm) {
+      e.preventDefault();
+      alert('Passwords do not match!');
+    }
+  });
+</script>
+{% endblock %}

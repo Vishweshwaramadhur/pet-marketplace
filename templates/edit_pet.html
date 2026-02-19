@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+{% block title %}Edit {{ pet.pet_name }} – PetBazaar{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+
+      <div class="d-flex align-items-center mb-4 gap-3">
+        <a href="{{ url_for('my_pets') }}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <h2 class="fw-bold mb-0" style="color:var(--brand-dark)">
+          <i class="bi bi-pencil-square text-warning me-2"></i>Edit Listing
+        </h2>
+      </div>
+
+      <!-- ═══ MAIN EDIT FORM — no nested forms inside ═══ -->
+      <form method="POST"
+            action="{{ url_for('edit_pet', pet_id=pet.id) }}"
+            enctype="multipart/form-data" novalidate
+            id="edit-pet-form">
+
+        <!-- Section 1: Pet Information -->
+        <div class="form-card mb-4">
+          <p class="form-section-title">🐾 Pet Information</p>
+          <div class="row g-3">
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Pet Type <span class="text-danger">*</span></label>
+              <select class="form-select" name="pet_type" required>
+                <option value="Dog"  {% if pet.pet_type=='Dog'  %}selected{% endif %}>🐶 Dog</option>
+                <option value="Cat"  {% if pet.pet_type=='Cat'  %}selected{% endif %}>🐱 Cat</option>
+                <option value="Cow"  {% if pet.pet_type=='Cow'  %}selected{% endif %}>🐄 Cow</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Pet Name <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" name="pet_name"
+                     value="{{ pet.pet_name }}" required maxlength="100">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Gender <span class="text-danger">*</span></label>
+              <select class="form-select" name="gender" required>
+                <option value="Male"   {% if pet.gender=='Male'   %}selected{% endif %}>♂ Male</option>
+                <option value="Female" {% if pet.gender=='Female' %}selected{% endif %}>♀ Female</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Listing Type <span class="text-danger">*</span></label>
+              <select class="form-select" id="adoption_type" name="adoption_type" required>
+                <option value="Sell"          {% if pet.adoption_type=='Sell'          %}selected{% endif %}>💰 For Sale</option>
+                <option value="Free Adoption" {% if pet.adoption_type=='Free Adoption' %}selected{% endif %}>💚 Free Adoption</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Price (₹)</label>
+              <div class="input-group">
+                <span class="input-group-text">₹</span>
+                <input type="number" class="form-control" id="price" name="price"
+                       value="{{ pet.price }}" min="0" step="50">
+              </div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="negotiable"
+                       name="negotiable" value="1"
+                       {% if pet.negotiable %}checked{% endif %}>
+                <label class="form-check-label" for="negotiable">Price is negotiable</label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description</label>
+              <textarea class="form-control" id="description" name="description"
+                        rows="4" maxlength="1000">{{ pet.description or '' }}</textarea>
+              <small class="text-muted"><span id="desc-char-count">0 / 1000</span></small>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 2: Contact & Location -->
+        <div class="form-card mb-4">
+          <p class="form-section-title">📍 Contact & Location</p>
+          <div class="row g-3">
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Contact Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="tel" class="form-control" name="contact_number"
+                       value="{{ pet.contact_number }}" maxlength="15" required>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">WhatsApp Number</label>
+              <div class="input-group">
+                <span class="input-group-text text-success"><i class="bi bi-whatsapp"></i></span>
+                <input type="tel" class="form-control" name="whatsapp_number"
+                       value="{{ pet.whatsapp_number or '' }}" maxlength="15">
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Pincode <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                <input type="text" class="form-control" name="pincode"
+                       value="{{ pet.pincode }}" maxlength="10" required>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Address</label>
+              <input type="text" class="form-control" name="address"
+                     value="{{ pet.address or '' }}" maxlength="255">
+            </div>
+
+            <!-- Location Picker -->
+            <div class="col-12">
+              <label class="form-label fw-semibold">Pet Location</label>
+              <input type="hidden" id="latitude"  name="latitude"  value="{{ pet.latitude or '' }}">
+              <input type="hidden" id="longitude" name="longitude" value="{{ pet.longitude or '' }}">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" id="get-location-btn"
+                        class="btn {% if pet.latitude %}btn-outline-success{% else %}btn-outline-primary{% endif %}">
+                  <i class="bi bi-geo-alt-fill me-2"></i>
+                  {% if pet.latitude %}Update GPS{% else %}Get My Location{% endif %}
+                </button>
+                <button type="button" id="open-map-btn" class="btn btn-outline-secondary">
+                  <i class="bi bi-map me-2"></i>Choose on Map
+                </button>
+                <div id="location-status" class="small">
+                  {% if pet.latitude %}
+                  <span class="text-success fw-semibold">
+                    ✓ Saved — Lat: {{ pet.latitude }}, Lng: {{ pet.longitude }}
+                  </span>
+                  {% else %}
+                  <span class="text-muted">No location set. Use GPS or map (optional).</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="form-text mt-1">Used for "Near By Me" searches. Never shown publicly.</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 3: Current Photos — NO nested forms here -->
+        <div class="form-card mb-4">
+          <p class="form-section-title">📸 Current Photos</p>
+
+          <div id="current-photos-row" class="d-flex flex-wrap gap-3 mb-3">
+            {% for img in images %}
+            <div class="position-relative d-inline-block" id="img-wrap-{{ img.id }}">
+              <img src="{{ url_for('static', filename='uploads/' ~ img.image_filename) }}"
+                   class="preview-thumb border shadow-sm" alt="Pet photo"
+                   style="width:100px;height:100px;object-fit:cover;border-radius:8px;">
+              <!-- type=button, uses fetch — NO nested form -->
+              <button type="button"
+                      class="btn btn-danger btn-sm position-absolute top-0 end-0 img-del-btn"
+                      style="padding:1px 6px;font-size:.75rem;border-radius:50%;line-height:1.4;
+                             transform:translate(40%,-40%);"
+                      data-img-id="{{ img.id }}"
+                      title="Remove photo">
+                &times;
+              </button>
+            </div>
+            {% endfor %}
+            {% if not images %}
+            <p class="text-muted small mb-0" id="no-photos-msg">No photos yet.</p>
+            {% endif %}
+          </div>
+
+          <!-- Add More Photos (inside main form — submits with Save Changes) -->
+          <div id="add-photos-section">
+            {% set remaining = 5 - images|length %}
+            {% if remaining > 0 %}
+            <label class="form-label fw-semibold">
+              Add More Photos
+              <span class="text-muted fw-normal" id="slots-label">({{ remaining }} slot(s) left)</span>
+            </label>
+            <input type="file" class="form-control" id="images" name="images"
+                   accept=".jpg,.jpeg,.png" multiple>
+            <div id="img-count-msg" class="small text-info mt-1"></div>
+            <div id="image-preview-container" class="mt-2 d-flex flex-wrap gap-2"></div>
+            {% else %}
+            <div class="alert alert-info py-2 mb-0" id="max-photos-msg">
+              Maximum 5 photos reached. Delete one to add more.
+            </div>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <!-- Submit -->
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn btn-brand px-5 py-2">
+            <i class="bi bi-floppy me-2"></i>Save Changes
+          </button>
+          <a href="{{ url_for('my_pets') }}" class="btn btn-outline-secondary px-4 py-2">
+            Cancel
+          </a>
+        </div>
+
+      </form>
+      <!-- ═══ END MAIN FORM ═══ -->
+
+    </div>
+  </div>
+</div>
+
+<!-- Map Modal (outside all forms) -->
+<div id="map-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+     z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;width:min(700px,96vw);
+              max-height:92vh;display:flex;flex-direction:column;
+              overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.35)">
+    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+      <strong><i class="bi bi-map me-2 text-primary"></i>Choose Pet Location</strong>
+      <button id="map-close-btn" type="button" class="btn-close"></button>
+    </div>
+    <div class="px-3 py-2 border-bottom">
+      <div class="input-group">
+        <input id="map-search-input" type="text" class="form-control"
+               placeholder="Search city, area or address…">
+        <button id="map-search-btn" type="button" class="btn btn-outline-secondary">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </div>
+    <div id="leaflet-map" style="flex:1;min-height:360px;"></div>
+    <div class="px-3 py-2 border-top d-flex align-items-center gap-3 flex-wrap">
+      <small id="map-status" class="text-muted flex-grow-1">
+        Click anywhere on the map to drop a pin, or drag the pin to adjust.
+      </small>
+      <button id="map-confirm-btn" type="button" class="btn btn-brand btn-sm px-4">
+        <i class="bi bi-check-lg me-1"></i>Confirm Location
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+
+  /* ── Image deletion via fetch (no nested forms) ────────────── */
+  var totalSlots  = 5;
+  var currentCount = document.querySelectorAll('.img-del-btn').length;
+
+  document.querySelectorAll('.img-del-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var imgId = this.dataset.imgId;
+      if (!confirm('Remove this photo?')) return;
+      btn.disabled = true;
+
+      fetch('/delete_image/' + imgId, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.ok) {
+          var wrap = document.getElementById('img-wrap-' + imgId);
+          if (wrap) wrap.remove();
+          currentCount--;
+
+          // Update slots label
+          var slotsLabel = document.getElementById('slots-label');
+          if (slotsLabel) slotsLabel.textContent = '(' + (totalSlots - currentCount) + ' slot(s) left)';
+
+          // If we went from 5→4, show the add-photos input
+          var maxMsg = document.getElementById('max-photos-msg');
+          if (maxMsg) {
+            maxMsg.outerHTML =
+              '<div>' +
+              '<label class="form-label fw-semibold">Add More Photos ' +
+              '<span class="text-muted fw-normal" id="slots-label">(' + (totalSlots - currentCount) + ' slot(s) left)</span></label>' +
+              '<input type="file" class="form-control" id="images" name="images" accept=".jpg,.jpeg,.png" multiple>' +
+              '<div id="img-count-msg" class="small text-info mt-1"></div>' +
+              '<div id="image-preview-container" class="mt-2 d-flex flex-wrap gap-2"></div>' +
+              '</div>';
+            // re-attach preview listener
+            attachPreviewListener();
+          }
+
+          // Show "no photos" message if all removed
+          if (currentCount === 0) {
+            var row = document.getElementById('current-photos-row');
+            if (row && !row.querySelector('.position-relative')) {
+              var msg = document.createElement('p');
+              msg.className = 'text-muted small mb-0';
+              msg.id = 'no-photos-msg';
+              msg.textContent = 'No photos yet.';
+              row.appendChild(msg);
+            }
+          }
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        alert('Failed to remove image. Please try again.');
+      });
+    });
+  });
+
+  /* ── Image preview for newly selected files ─────────────────── */
+  function attachPreviewListener() {
+    var imgInput   = document.getElementById('images');
+    var previewBox = document.getElementById('image-preview-container');
+    var countMsg   = document.getElementById('img-count-msg');
+    if (!imgInput || !previewBox) return;
+
+    imgInput.addEventListener('change', function () {
+      previewBox.innerHTML = '';
+      var remaining = totalSlots - currentCount;
+      var files = Array.from(this.files).slice(0, remaining);
+      if (countMsg) countMsg.textContent = files.length + ' file(s) selected (max ' + remaining + ')';
+      files.forEach(function (f) {
+        if (!f.type.match(/image\/(jpeg|jpg|png)/i)) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'preview-thumb';
+          img.style.cssText = 'width:80px;height:80px;object-fit:cover;border-radius:6px;border:1px solid #ddd;';
+          img.title = f.name;
+          previewBox.appendChild(img);
+        };
+        reader.readAsDataURL(f);
+      });
+    });
+  }
+  attachPreviewListener();
+
+  /* ── GPS button ─────────────────────────────────────────────── */
+  var latInput   = document.getElementById('latitude');
+  var lngInput   = document.getElementById('longitude');
+  var statusEl   = document.getElementById('location-status');
+  var gpsBtn     = document.getElementById('get-location-btn');
+  var openMapBtn = document.getElementById('open-map-btn');
+
+  gpsBtn.addEventListener('click', function () {
+    if (!navigator.geolocation) {
+      statusEl.innerHTML = '<span class="text-danger">Geolocation not supported.</span>';
+      return;
+    }
+    gpsBtn.disabled = true;
+    gpsBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Getting…';
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        latInput.value = pos.coords.latitude.toFixed(7);
+        lngInput.value = pos.coords.longitude.toFixed(7);
+        statusEl.innerHTML = '<span class="text-success fw-semibold">&#10003; Location set — Lat: ' +
+          latInput.value + ', Lng: ' + lngInput.value + '</span>';
+        gpsBtn.disabled = false;
+        gpsBtn.className = 'btn btn-outline-success';
+        gpsBtn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>GPS Updated';
+      },
+      function (err) {
+        gpsBtn.disabled = false;
+        gpsBtn.innerHTML = '<i class="bi bi-geo-alt-fill me-2"></i>Retry GPS';
+        var msg = 'Could not get location.';
+        if (err.code === 1) msg = 'Permission denied.';
+        else if (err.code === 2) msg = 'Location unavailable.';
+        else if (err.code === 3) msg = 'Timed out.';
+        statusEl.innerHTML = '<span class="text-danger">' + msg + '</span>';
+      },
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  });
+
+  /* ── Map picker ─────────────────────────────────────────────── */
+  var mapModal   = document.getElementById('map-modal');
+  var closeBtn   = document.getElementById('map-close-btn');
+  var confirmBtn = document.getElementById('map-confirm-btn');
+  var searchIn   = document.getElementById('map-search-input');
+  var searchBtn  = document.getElementById('map-search-btn');
+  var mapStatus  = document.getElementById('map-status');
+  var leafletMap = null, marker = null, pickedLat = null, pickedLng = null;
+  var initLat = parseFloat(latInput.value) || 20.5937;
+  var initLng = parseFloat(lngInput.value) || 78.9629;
+  var initZoom = (latInput.value && lngInput.value) ? 13 : 5;
+
+  openMapBtn.addEventListener('click', function () {
+    mapModal.style.display = 'flex';
+    setTimeout(function () {
+      if (!leafletMap) {
+        leafletMap = L.map('leaflet-map').setView([initLat, initLng], initZoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+          maxZoom: 19
+        }).addTo(leafletMap);
+        if (latInput.value && lngInput.value) {
+          pickedLat = initLat; pickedLng = initLng;
+          marker = L.marker([initLat, initLng], { draggable: true }).addTo(leafletMap);
+          marker.on('dragend', onDrag);
+          mapStatus.textContent = 'Current location shown. Click map or drag pin to change.';
+        }
+        leafletMap.on('click', function (e) { placeMarker(e.latlng.lat, e.latlng.lng); });
+      } else {
+        leafletMap.invalidateSize();
+      }
+    }, 250);
+  });
+
+  function placeMarker(lat, lng) {
+    pickedLat = lat; pickedLng = lng;
+    if (marker) { marker.setLatLng([lat, lng]); }
+    else { marker = L.marker([lat, lng], { draggable: true }).addTo(leafletMap); marker.on('dragend', onDrag); }
+    leafletMap.panTo([lat, lng]);
+    mapStatus.textContent = 'Pin at ' + lat.toFixed(5) + ', ' + lng.toFixed(5) + ' — click Confirm Location.';
+  }
+
+  function onDrag(e) {
+    var ll = e.target.getLatLng();
+    pickedLat = ll.lat; pickedLng = ll.lng;
+    mapStatus.textContent = 'Pin at ' + ll.lat.toFixed(5) + ', ' + ll.lng.toFixed(5) + ' — click Confirm Location.';
+  }
+
+  function closeModal() { mapModal.style.display = 'none'; }
+  closeBtn.addEventListener('click', closeModal);
+  mapModal.addEventListener('click', function (e) { if (e.target === mapModal) closeModal(); });
+
+  confirmBtn.addEventListener('click', function () {
+    if (pickedLat === null) { mapStatus.textContent = 'Please click on the map to place a pin first.'; return; }
+    latInput.value = pickedLat.toFixed(7);
+    lngInput.value = pickedLng.toFixed(7);
+    statusEl.innerHTML = '<span class="text-success fw-semibold">&#10003; Location set — Lat: ' +
+      latInput.value + ', Lng: ' + lngInput.value + '</span>';
+    closeModal();
+  });
+
+  function doSearch() {
+    var q = searchIn.value.trim();
+    if (!q || !leafletMap) return;
+    searchBtn.disabled = true;
+    searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    mapStatus.textContent = 'Searching…';
+    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' +
+          encodeURIComponent(q), { headers: { 'Accept-Language': 'en' } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        searchBtn.disabled = false; searchBtn.innerHTML = '<i class="bi bi-search"></i>';
+        if (!data.length) { mapStatus.textContent = 'No results found.'; return; }
+        var lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon);
+        leafletMap.setView([lat, lng], 14);
+        placeMarker(lat, lng);
+        mapStatus.textContent = 'Found: ' + data[0].display_name;
+      })
+      .catch(function () {
+        searchBtn.disabled = false; searchBtn.innerHTML = '<i class="bi bi-search"></i>';
+        mapStatus.textContent = 'Search failed.';
+      });
+  }
+  searchBtn.addEventListener('click', doSearch);
+  searchIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+
+})();
+</script>
+{% endblock %}

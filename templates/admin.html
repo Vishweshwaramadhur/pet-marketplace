@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel – PetBazaar{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+  <h2 class="fw-bold mb-4" style="color:var(--brand-dark)">
+    <i class="bi bi-shield-lock-fill text-warning me-2"></i>Admin Panel
+  </h2>
+
+  <!-- ── Stats Row ────────────────────────────────────────────── -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="stat-badge">
+        <h2>{{ pet_count }}</h2>
+        <p><i class="bi bi-grid me-1"></i>Total Listings</p>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-badge" style="background:var(--brand-secondary)">
+        <h2>{{ user_count }}</h2>
+        <p><i class="bi bi-people me-1"></i>Registered Users</p>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-badge" style="background:#e74c3c">
+        <h2>{{ report_count }}</h2>
+        <p>
+          <i class="bi bi-flag me-1"></i>Reports
+          <a href="{{ url_for('admin_reports') }}"
+             class="ms-2 badge bg-white text-danger text-decoration-none">
+            View all
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ────────────────────────────────────────────────── -->
+  <ul class="nav nav-tabs mb-3" id="adminTabs">
+    <li class="nav-item">
+      <button class="nav-link active fw-semibold" data-bs-toggle="tab"
+              data-bs-target="#tab-pets">
+        <i class="bi bi-grid me-1"></i>Listings ({{ pet_count }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link fw-semibold" data-bs-toggle="tab"
+              data-bs-target="#tab-users">
+        <i class="bi bi-people me-1"></i>Users ({{ user_count }})
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ── Tab: Pets ──────────────────────────────────────────── -->
+    <div class="tab-pane fade show active" id="tab-pets">
+      <div class="form-card p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>Photo</th>
+                <th>Pet</th>
+                <th>Owner</th>
+                <th>Type</th>
+                <th>Price</th>
+                <th>Pincode</th>
+                <th>Listed</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pet in pets %}
+              <tr>
+                <td>
+                  {% if pet.cover %}
+                  <img src="{{ url_for('static', filename='uploads/' ~ pet.cover) }}"
+                       class="my-pet-thumb" alt="{{ pet.pet_name }}">
+                  {% else %}
+                  <span style="font-size:1.8rem">
+                    {% if pet.pet_type=='Dog' %}🐶{% elif pet.pet_type=='Cat' %}🐱{% else %}🐄{% endif %}
+                  </span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="fw-bold">{{ pet.pet_name }}</div>
+                  <small class="text-muted">{{ pet.gender }}</small>
+                </td>
+                <td><code>{{ pet.username }}</code></td>
+                <td>
+                  <span class="badge-custom {% if pet.pet_type=='Dog' %}badge-dog{% elif pet.pet_type=='Cat' %}badge-cat{% else %}badge-cow{% endif %}">
+                    {{ pet.pet_type }}
+                  </span>
+                </td>
+                <td>
+                  {% if pet.adoption_type=='Free Adoption' %}
+                    <span class="text-success fw-bold">FREE</span>
+                  {% else %}
+                    ₹{{ '{:,.0f}'.format(pet.price) }}
+                  {% endif %}
+                </td>
+                <td>{{ pet.pincode }}</td>
+                <td><small>{{ pet.created_at.strftime('%d %b %Y') }}</small></td>
+                <td>
+                  <div class="d-flex gap-2">
+                    <a href="{{ url_for('pet_details', pet_id=pet.id) }}"
+                       class="btn btn-sm btn-outline-primary"
+                       data-bs-toggle="tooltip" title="View">
+                      <i class="bi bi-eye"></i>
+                    </a>
+                    <!-- Admin delete -->
+                    <form id="adel-{{ pet.id }}"
+                          action="{{ url_for('admin_delete_pet', pet_id=pet.id) }}"
+                          method="POST">
+                    </form>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            data-delete-form="adel-{{ pet.id }}"
+                            data-confirm="Admin delete '{{ pet.pet_name }}'?"
+                            data-bs-toggle="tooltip" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /tab-pets -->
+
+    <!-- ── Tab: Users ─────────────────────────────────────────── -->
+    <div class="tab-pane fade" id="tab-users">
+      <div class="form-card p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>#ID</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr class="{{ 'table-danger' if u.is_blocked else '' }}">
+                <td><code>{{ u.id }}</code></td>
+                <td>
+                  <i class="bi bi-person-circle me-1 text-muted"></i>
+                  {{ u.username }}
+                  {% if u.id == session.user_id %}
+                  <span class="badge bg-info ms-1">You</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if u.role == 'admin' %}
+                    <span class="badge bg-warning text-dark">Admin</span>
+                  {% else %}
+                    <span class="badge bg-secondary">User</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if u.is_blocked %}
+                    <span class="badge bg-danger">Blocked</span>
+                  {% else %}
+                    <span class="badge bg-success">Active</span>
+                  {% endif %}
+                </td>
+                <td><small>{{ u.created_at.strftime('%d %b %Y') }}</small></td>
+                <td>
+                  {% if u.id != session.user_id %}
+                  <form action="{{ url_for('admin_block_user', user_id=u.id) }}"
+                        method="POST" style="display:inline">
+                    <button type="submit"
+                            class="btn btn-sm {{ 'btn-outline-success' if u.is_blocked else 'btn-outline-warning' }}"
+                            onclick="return confirm('Toggle block for {{ u.username }}?')">
+                      {% if u.is_blocked %}
+                      <i class="bi bi-unlock me-1"></i>Unblock
+                      {% else %}
+                      <i class="bi bi-ban me-1"></i>Block
+                      {% endif %}
+                    </button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /tab-users -->
+
+  </div><!-- /tab-content -->
+</div><!-- /container-fluid -->
+{% endblock %}

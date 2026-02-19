@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+{% block title %}Browse Pets – PetBazaar{% endblock %}
+
+{% block content %}
+
+<!-- ═══ Hero Banner ══════════════════════════════════════════════════════════ -->
+<div class="hero-banner">
+  <h1>Find Your Perfect <span>Furry Friend</span> 🐾</h1>
+  <p class="mb-0">Browse dogs &amp; cats available for sale or free adoption near you</p>
+</div>
+
+<!-- ═══ Search + Filter Card ════════════════════════════════════════════════ -->
+<div class="container">
+
+  {% if nearby_active %}
+  <div class="alert alert-info d-flex align-items-center py-2 mb-3">
+    <i class="bi bi-geo-alt-fill me-2 fs-5"></i>
+    <span>Showing pets within <strong>50 km</strong> of your location, sorted by distance</span>
+    <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-secondary ms-auto">
+      <i class="bi bi-x-circle me-1"></i>Clear
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="search-card mb-4">
+    <form method="GET" action="{{ url_for('home') }}" id="search-form">
+
+      <!-- Hidden lat/lng for nearby search -->
+      <input type="hidden" id="search-lat" name="lat" value="{{ filters.get('lat','') }}">
+      <input type="hidden" id="search-lng" name="lng" value="{{ filters.get('lng','') }}">
+
+      <div class="row g-3">
+
+        <!-- Exact pincode -->
+        <div class="col-md-4">
+          <label class="form-label" for="pincode">Pincode</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+            <input type="text" class="form-control" id="pincode" name="pincode"
+                   value="{{ filters.get('pincode','') }}"
+                   placeholder="e.g. 560001" maxlength="10">
+          </div>
+        </div>
+
+        <!-- Sort (hidden/disabled when nearby active — backend forces distance sort) -->
+        <div class="col-md-4 ms-auto">
+          <label class="form-label">Sort By</label>
+          <select class="form-select" name="sort" {% if nearby_active %}disabled{% endif %}>
+            <option value="newest"     {% if sort=='newest'     %}selected{% endif %}>Newest First</option>
+            <option value="oldest"     {% if sort=='oldest'     %}selected{% endif %}>Oldest First</option>
+            <option value="price_low"  {% if sort=='price_low'  %}selected{% endif %}>Price: Low → High</option>
+            <option value="price_high" {% if sort=='price_high' %}selected{% endif %}>Price: High → Low</option>
+            {% if nearby_active %}<option value="distance" selected>Nearest First</option>{% endif %}
+          </select>
+        </div>
+
+        <!-- Button row -->
+        <div class="col-12 d-flex align-items-end gap-2 flex-wrap">
+          <button type="submit" class="btn btn-brand px-4">
+            <i class="bi bi-search me-2"></i>Search
+          </button>
+
+          <!-- Near By Me button -->
+          <button type="button" class="btn btn-outline-success px-4" id="nearby-btn">
+            <i class="bi bi-geo-alt-fill me-2"></i>Near By Me
+          </button>
+
+          <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-circle me-1"></i>Clear
+          </a>
+
+          <!-- Toggle advanced filters -->
+          <button type="button" id="toggle-filters"
+                  class="btn btn-outline-primary ms-auto"
+                  aria-expanded="false" aria-controls="advanced-filters">
+            <i class="bi bi-sliders me-1"></i>Advanced Filters
+          </button>
+        </div>
+      </div><!-- /row -->
+
+      <!-- Advanced Filters (collapsible) -->
+      <div id="advanced-filters" class="mt-3" style="display:none">
+        <div class="row g-3 pt-3 border-top">
+
+          <div class="col-md-3">
+            <label class="form-label" for="f-pet_type">Pet Type</label>
+            <select class="form-select" id="f-pet_type" name="pet_type">
+              <option value="">All Types</option>
+              <option value="Dog"
+                {% if filters.get('pet_type')=='Dog' %}selected{% endif %}>Dog</option>
+              <option value="Cat"
+                {% if filters.get('pet_type')=='Cat' %}selected{% endif %}>Cat</option>
+              <option value="Cow"
+                {% if filters.get('pet_type')=='Cow' %}selected{% endif %}>Cow</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label" for="f-gender">Gender</label>
+            <select class="form-select" id="f-gender" name="gender">
+              <option value="">Any Gender</option>
+              <option value="Male"
+                {% if filters.get('gender')=='Male' %}selected{% endif %}>Male</option>
+              <option value="Female"
+                {% if filters.get('gender')=='Female' %}selected{% endif %}>Female</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label" for="f-adoption_type">Listing Type</label>
+            <select class="form-select" id="f-adoption_type" name="adoption_type">
+              <option value="">All</option>
+              <option value="Sell"
+                {% if filters.get('adoption_type')=='Sell' %}selected{% endif %}>For Sale</option>
+              <option value="Free Adoption"
+                {% if filters.get('adoption_type')=='Free Adoption' %}selected{% endif %}>Free Adoption</option>
+            </select>
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Price Range (₹)</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="f-price_min"
+                     name="price_min" placeholder="Min"
+                     value="{{ filters.get('price_min','') }}" min="0">
+              <span class="input-group-text">–</span>
+              <input type="number" class="form-control" id="f-price_max"
+                     name="price_max" placeholder="Max"
+                     value="{{ filters.get('price_max','') }}" min="0">
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /advanced-filters -->
+
+    </form><!-- /search-form -->
+  </div><!-- /search-card -->
+
+  <!-- ═══ Pet Grid ════════════════════════════════════════════════════════ -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0 fw-bold" style="color:var(--brand-dark)">
+      {{ pets|length }} listing(s) found
+    </h5>
+  </div>
+
+  {% if pets %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4 g-4 mb-5">
+      {% for pet in pets %}
+      <div class="col">
+        <div class="pet-card card">
+
+          <!-- Cover image -->
+          {% if pet.cover %}
+          <img src="{{ url_for('static', filename='uploads/' ~ pet.cover) }}"
+               class="card-img-top"
+               alt="{{ pet.pet_name }}"
+               loading="lazy">
+          {% else %}
+          <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+               style="height:200px;font-size:4rem">
+            {% if pet.pet_type == 'Dog' %}🐶{% elif pet.pet_type == 'Cat' %}🐱{% else %}🐄{% endif %}
+          </div>
+          {% endif %}
+
+          <div class="card-body d-flex flex-column">
+
+            <!-- Type + Gender badges -->
+            <div class="mb-2">
+              <span class="badge-custom {% if pet.pet_type=='Dog' %}badge-dog{% elif pet.pet_type=='Cat' %}badge-cat{% else %}badge-cow{% endif %} me-1">
+                {% if pet.pet_type=='Dog' %}🐶{% elif pet.pet_type=='Cat' %}🐱{% else %}🐄{% endif %} {{ pet.pet_type }}
+              </span>
+              <span class="badge-custom {% if pet.gender=='Male' %}badge-male{% else %}badge-female{% endif %}">
+                {% if pet.gender=='Male' %}♂{% else %}♀{% endif %} {{ pet.gender }}
+              </span>
+            </div>
+
+            <div class="pet-name">{{ pet.pet_name }}</div>
+            <div class="pet-meta mb-2">
+              📍 {{ pet.pincode }}
+            </div>
+
+            <!-- Price row -->
+            <div class="d-flex align-items-center gap-2 mb-2">
+              {% if pet.adoption_type == 'Free Adoption' %}
+                <span class="pet-price free">FREE</span>
+                <span class="badge-custom badge-free">Free Adoption</span>
+              {% else %}
+                <span class="pet-price">₹{{ '{:,.0f}'.format(pet.price) }}</span>
+                {% if pet.negotiable %}
+                  <span class="badge-custom badge-neg">Negotiable</span>
+                {% endif %}
+              {% endif %}
+            </div>
+
+            <!-- Contact row -->
+            <div class="pet-meta mb-3 flex-grow-1">
+              <i class="bi bi-telephone me-1"></i>{{ pet.contact_number }}
+            </div>
+
+            <!-- Expiry countdown -->
+            <div class="mb-3 small">
+              <i class="bi bi-clock me-1"></i>
+              <span data-created="{{ pet.created_at }}"></span>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('pet_details', pet_id=pet.id) }}"
+                 class="btn btn-brand btn-sm flex-grow-1">
+                View Details
+              </a>
+              {% if pet.whatsapp_number %}
+              <a href="#" class="btn btn-whatsapp btn-sm wa-link"
+                 data-wa="{{ pet.whatsapp_number }}"
+                 target="_blank"
+                 data-bs-toggle="tooltip" title="Chat on WhatsApp">
+                <i class="bi bi-whatsapp"></i>
+              </a>
+              {% endif %}
+            </div>
+
+          </div><!-- /card-body -->
+        </div><!-- /pet-card -->
+      </div><!-- /col -->
+      {% endfor %}
+    </div><!-- /row -->
+
+  {% else %}
+    <!-- Empty state -->
+    <div class="text-center py-5 my-5">
+      <div style="font-size:5rem">🐾</div>
+      <h4 class="fw-bold mt-3">No pets found</h4>
+      <p class="text-muted">
+        Try adjusting your filters or check back later.
+      </p>
+      <a href="{{ url_for('home') }}" class="btn btn-brand mt-2">
+        <i class="bi bi-arrow-left me-1"></i>Show All Listings
+      </a>
+    </div>
+  {% endif %}
+
+</div><!-- /container -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  /* ── Advanced Filters toggle ──────────────────────────────── */
+  var panel  = document.getElementById('advanced-filters');
+  var toggle = document.getElementById('toggle-filters');
+  if (toggle && panel) {
+    toggle.addEventListener('click', function () {
+      panel.style.display = (panel.style.display === 'none') ? 'block' : 'none';
+    });
+  }
+
+  /* ── Near By Me button ────────────────────────────────────── */
+  var nearbyBtn = document.getElementById('nearby-btn');
+  if (nearbyBtn) {
+    nearbyBtn.addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser.');
+        return;
+      }
+
+      nearbyBtn.disabled = true;
+      nearbyBtn.innerHTML =
+        '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Getting location…';
+
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          document.getElementById('search-lat').value =
+            pos.coords.latitude.toFixed(7);
+          document.getElementById('search-lng').value =
+            pos.coords.longitude.toFixed(7);
+          // Clear pincode so the two filters don't conflict
+          var pc = document.getElementById('pincode');
+          if (pc) pc.value = '';
+          document.getElementById('search-form').submit();
+        },
+        function (err) {
+          nearbyBtn.disabled = false;
+          nearbyBtn.innerHTML =
+            '<i class="bi bi-geo-alt-fill me-2"></i>Near By Me';
+          var msg = 'Unable to get your location.';
+          if (err.code === 1)
+            msg = 'Location permission denied.\nPlease allow location access in your browser settings and try again.';
+          else if (err.code === 2)
+            msg = 'Location unavailable. Check your GPS or network connection.';
+          else if (err.code === 3)
+            msg = 'Location request timed out. Please try again.';
+          alert(msg);
+        },
+        { enableHighAccuracy: true, timeout: 12000 }
+      );
+    });
+  }
+})();
+</script>
+{% endblock %}

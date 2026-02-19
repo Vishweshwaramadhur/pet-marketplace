@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Reports – Admin – PetBazaar{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <h2 class="fw-bold mb-0" style="color:var(--brand-dark)">
+      <i class="bi bi-flag-fill text-danger me-2"></i>
+      User Reports <span class="badge bg-danger ms-2">{{ reports|length }}</span>
+    </h2>
+  </div>
+
+  {% if reports %}
+  <div class="form-card p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Pet Listing</th>
+            <th>Reporter</th>
+            <th>Reason</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reports %}
+          <tr>
+            <td><code>{{ r.id }}</code></td>
+            <td>
+              <a href="{{ url_for('pet_details', pet_id=r.pid) }}"
+                 class="fw-bold text-decoration-none">
+                {{ r.pet_name }}
+              </a>
+              <br>
+              <small class="text-muted">ID #{{ r.pet_id }}</small>
+            </td>
+            <td>{{ r.reporter_name or '—' }}</td>
+            <td style="max-width:300px">
+              <span class="text-wrap">{{ r.reason }}</span>
+            </td>
+            <td><small>{{ r.created_at.strftime('%d %b %Y %H:%M') }}</small></td>
+            <td>
+              <div class="d-flex gap-2">
+                <!-- View pet -->
+                <a href="{{ url_for('pet_details', pet_id=r.pid) }}"
+                   class="btn btn-sm btn-outline-primary"
+                   data-bs-toggle="tooltip" title="View listing">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <!-- Delete the pet (if genuine report) -->
+                <form id="rmpet-{{ r.pet_id }}"
+                      action="{{ url_for('admin_delete_pet', pet_id=r.pet_id) }}"
+                      method="POST">
+                </form>
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-delete-form="rmpet-{{ r.pet_id }}"
+                        data-confirm="Delete the pet listing '{{ r.pet_name }}'?"
+                        data-bs-toggle="tooltip" title="Delete pet">
+                  <i class="bi bi-trash"></i>
+                </button>
+                <!-- Dismiss the report -->
+                <form id="rmrep-{{ r.id }}"
+                      action="{{ url_for('admin_delete_report', report_id=r.id) }}"
+                      method="POST">
+                </form>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-delete-form="rmrep-{{ r.id }}"
+                        data-confirm="Dismiss this report?"
+                        data-bs-toggle="tooltip" title="Dismiss report">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:5rem">✅</div>
+    <h4 class="fw-bold mt-3">No reports</h4>
+    <p class="text-muted">All clear — no user reports at this time.</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
