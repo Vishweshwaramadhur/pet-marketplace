@@ -10,10 +10,6 @@ venv/
 env/
 .venv/
 
-# Uploads (user-generated content)
-static/uploads/*
-!static/uploads/.gitkeep
-
 # IDE
 .vscode/
 .idea/

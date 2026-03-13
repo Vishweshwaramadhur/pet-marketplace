@@ -45,7 +45,7 @@
         <!-- Sort (hidden/disabled when nearby active — backend forces distance sort) -->
         <div class="col-md-4 ms-auto">
           <label class="form-label">Sort By</label>
-          <select class="form-select" name="sort" {% if nearby_active %}disabled{% endif %}>
+          <select class="form-select" name="sort" {% if nearby_active %}disabled{% endif %} onchange="document.getElementById('search-form').submit()">
             <option value="newest"     {% if sort=='newest'     %}selected{% endif %}>Newest First</option>
             <option value="oldest"     {% if sort=='oldest'     %}selected{% endif %}>Oldest First</option>
             <option value="price_low"  {% if sort=='price_low'  %}selected{% endif %}>Price: Low → High</option>

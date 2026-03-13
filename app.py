@@ -21,11 +21,11 @@ from werkzeug.utils import secure_filename
 import mysql.connector
 from dotenv import load_dotenv
 from apscheduler.schedulers.background import BackgroundScheduler
+from authlib.integrations.flask_client import OAuth
 
 # ─── App Setup ───────────────────────────────────────────────────────────────
 
 load_dotenv()
-from authlib.integrations.flask_client import OAuth
 
 app = Flask(__name__)
 app.secret_key = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
@@ -43,7 +43,8 @@ google = oauth.register(
 # Upload configuration
 UPLOAD_FOLDER = os.path.join(app.root_path, 'static', 'uploads')
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png'}
-MAX_IMAGES = 5
+MAX_IMAGES         = 5
+NEARBY_RADIUS_KM   = 50
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
@@ -700,7 +701,6 @@ def delete_image(image_id):
 
     # AJAX request from fetch() — return JSON
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        from flask import jsonify
         return jsonify({'ok': True})
 
     flash('Image removed.', 'info')
@@ -738,7 +738,7 @@ def home():
     Public homepage with pet cards and search/filter functionality.
     Supports:
       - exact pincode search
-      - pincode range (from–to)
+      - nearby search (GPS / Haversine within 50 km)
       - pet type, gender, adoption type filters
       - price range filter
       - sort options
@@ -760,7 +760,6 @@ def home():
         nearby_lng = float(request.args.get('lng', ''))
     except (ValueError, TypeError):
         nearby_lat = nearby_lng = None
-    NEARBY_RADIUS_KM = 50
 
     query  = """
         SELECT p.*,
@@ -783,7 +782,7 @@ def home():
             " * COS(RADIANS(p.longitude) - RADIANS(%s))"
             " + SIN(RADIANS(%s)) * SIN(RADIANS(p.latitude)))))"
         )
-        query  += f" AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL"
+        query  += " AND p.latitude IS NOT NULL AND p.longitude IS NOT NULL"
         query  += f" AND {haversine} <= %s"
         params += [nearby_lat, nearby_lng, nearby_lat, NEARBY_RADIUS_KM]
     elif pincode:
@@ -1221,4 +1220,4 @@ def too_large(e):
 # ─── Entry Point ─────────────────────────────────────────────────────────────
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, host='0.0.0.0')
